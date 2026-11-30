@@ -1694,22 +1694,51 @@
   function startVocabGame(mode) {
     // Preserve the direction choice across "play again"
     const prevDir = vocabState && vocabState.mode === mode ? vocabState.direction : 'mixed';
-    const prevLen = vocabState && vocabState.mode === mode ? vocabState.length : 10;
-    vocabState = { mode, direction: prevDir, length: prevLen || 10, deck: null, items: [], round: 0, score: 0, history: [], answered: false, currentEntry: null, currentDir: null };
+    vocabState = { mode, direction: prevDir, deck: null, items: [], round: 0, score: 0, history: [], answered: false, currentEntry: null, currentDir: null };
     renderVocabDeckPicker();
   }
 
   function vocabGameId() { return vocabState.mode === 'mc' ? 'vocab-mc' : 'vocab-type'; }
 
-  // 10 or 20 rounds. A 20-round game is scored out of 10 for Lucas and the
-  // personal best (14/20 counts as 7/10), so either length earns the same.
-  function setVocabLength(n) {
-    if (!vocabState) return;
-    vocabState.length = n === 20 ? 20 : 10;
-    renderVocabDeckPicker();
-  }
+  // Type it / Pick it: always 20 words (or the whole deck if it is smaller),
+  // half answered in Spanish and half in English. Scored out of 10 for Lucas
+  // and the personal best (14/20 counts as 7/10).
+  const VOCAB_ROUNDS = 20;
   function vocabScoreOutOf10(score, total) {
     return total === 10 ? score : Math.floor(score * 10 / Math.max(1, total));
+  }
+
+  // Pick `n` words spread across the whole deck instead of purely at random,
+  // so a deck that is mostly adjectives still brings in its places, people,
+  // verbs, etc. Groups come from an entry's `grp` (set on decks that need it,
+  // e.g. describir) or else from its category ("Noun · Feminine" → "Noun").
+  // Each group's share is weighted by the square root of its size: big groups
+  // still get the most rounds, small groups always show up.
+  function vocabSpreadPick(deck, n) {
+    const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+    if (deck.length <= n) return shuffle(deck);
+    const groups = {};
+    deck.forEach(e => {
+      const g = e.grp || String(e.cat || '').split(/[·(\/]/)[0].trim().toLowerCase() || 'other';
+      (groups[g] = groups[g] || []).push(e);
+    });
+    const keys = Object.keys(groups);
+    const w = keys.map(k => Math.sqrt(groups[k].length));
+    const wSum = w.reduce((a, b) => a + b, 0);
+    let quota = keys.map((k, i) => Math.min(groups[k].length, Math.floor(n * w[i] / wSum)));
+    // Hand out what's left, largest remainder first, never past a group's size
+    let left = n - quota.reduce((a, b) => a + b, 0);
+    const order = keys.map((k, i) => i).sort((i, j) => (n * w[j] / wSum % 1) - (n * w[i] / wSum % 1));
+    while (left > 0) {
+      let gave = false;
+      for (const i of order) {
+        if (left > 0 && quota[i] < groups[keys[i]].length) { quota[i]++; left--; gave = true; }
+      }
+      if (!gave) break;
+    }
+    const picked = [];
+    keys.forEach((k, i) => { picked.push(...shuffle(groups[k]).slice(0, quota[i])); });
+    return shuffle(picked);
   }
 
   function setVocabDirection(dir) {
@@ -1732,18 +1761,7 @@
         <h2 style="font-family:'DM Serif Display',serif;font-size:32px;font-weight:400;margin-bottom:8px;">${isMc ? 'Pick' : 'Type'} <em style="color:var(--rojo);font-style:italic;">it</em></h2>
         <p style="color:var(--ink-soft);font-size:15px;margin-bottom:8px;">${isMc
           ? 'Four choices, one right answer. A friendly way into any deck.'
-          : 'We show a word, you type the translation. No choices to lean on.'}${best > 0 ? ' Your best: ' + best + '/10.' : ''}</p>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
-          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--ink-soft);">You answer in:</span>
-          ${dirPill('es', 'Spanish')}
-          ${dirPill('en', 'English')}
-          ${dirPill('mixed', 'Mixed')}
-        </div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
-          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--ink-soft);">Rounds:</span>
-          <button class="pill ${vocabState.length !== 20 ? 'active' : ''}" onclick="setVocabLength(10)">10 words</button>
-          <button class="pill ${vocabState.length === 20 ? 'active' : ''}" onclick="setVocabLength(20)">20 words</button>
-        </div>
+          : 'We show a word, you type the translation. No choices to lean on.'} 20 words, half English → Spanish and half Spanish → English.${best > 0 ? ' Your best: ' + best + '/10.' : ''}</p>
         <div class="match-deck-grid">
           ${deckKeys.map(k => `
             <button class="match-deck-btn" onclick="beginVocabRound('${k}')">
@@ -1805,9 +1823,11 @@
   function beginVocabRound(deckKey) {
     const deck = decks[deckKey];
     if (!deck || deck.length < 10 || !vocabState) return;
-    const shuffled = [...deck].sort(() => Math.random() - 0.5);
     vocabState.deck = deckKey;
-    vocabState.items = shuffled.slice(0, vocabState.length === 20 ? 20 : 10);
+    vocabState.items = vocabSpreadPick(deck, VOCAB_ROUNDS);
+    // Even split of directions, shuffled: 'es' = answer in Spanish, 'en' = in English.
+    vocabState.direction = 'mixed';
+    vocabState.dirs = vocabState.items.map((_, i) => (i % 2 ? 'es' : 'en')).sort(() => Math.random() - 0.5);
     vocabState.round = 0;
     vocabState.score = 0;
     vocabState.history = [];
@@ -1821,7 +1841,7 @@
     if (vs.round >= vs.items.length) { renderVocabResults(); return; }
 
     const entry = vs.items[vs.round];
-    const dir = vs.direction === 'mixed' ? (Math.random() < 0.5 ? 'es' : 'en') : vs.direction;
+    const dir = (vs.dirs && vs.dirs[vs.round]) || (Math.random() < 0.5 ? 'es' : 'en');
     vs.currentEntry = entry;
     vs.currentDir = dir;
     vs.answered = false;
@@ -1901,6 +1921,32 @@
     setTimeout(renderVocabRound, isCorrect ? 900 : 1800);
   }
 
+  // An article in front of the answer is never what makes it wrong:
+  // "tienda", "la tienda" and "una tienda" all count, and so do "library" and
+  // "the library". In Spanish a WRONG-gender article still counts as wrong
+  // ("el tienda"), so the game doesn't teach bad agreement.
+  const VOCAB_ART_ES = { el: 'm', los: 'm', un: 'm', unos: 'm', la: 'f', las: 'f', una: 'f', unas: 'f' };
+  function vocabSplitArticle(s) {
+    const n = normalize(s);
+    const m = n.match(/^(el|la|los|las|un|una|unos|unas|the|a|an)\s+(.+)$/);
+    return m ? { art: m[1], rest: m[2] } : { art: null, rest: n };
+  }
+  function vocabMatches(userRaw, acceptedList, entry, dir) {
+    const user = normalize(userRaw);
+    if (acceptedList.some(a => normalize(a) === user)) return true;
+    const u = vocabSplitArticle(userRaw);
+    if (!u.art) return false;
+    if (dir === 'es' && VOCAB_ART_ES[u.art]) {
+      // Gender of the entry's own article(s), if it has one
+      const genders = String(entry.word).split('/').map(part => {
+        const m = normalize(part).match(/^(el|la|los|las|un|una|unos|unas)\s/);
+        return m ? VOCAB_ART_ES[m[1]] : null;
+      }).filter(Boolean);
+      if (genders.length && genders.indexOf(VOCAB_ART_ES[u.art]) === -1) return false;
+    }
+    return acceptedList.some(a => vocabSplitArticle(a).rest === u.rest);
+  }
+
   function submitVocabAnswer() {
     const vs = vocabState;
     if (!vs || vs.answered) return;
@@ -1910,7 +1956,7 @@
     if (!userAnswer) return;
     vs.answered = true;
     const accepted = vocabAcceptedAnswers(vs.currentEntry, vs.currentDir);
-    const isCorrect = accepted.some(a => normalize(a) === userAnswer);
+    const isCorrect = vocabMatches(input.value, accepted, vs.currentEntry, vs.currentDir);
     const fb = document.getElementById('gameFeedback');
     if (isCorrect) {
       vs.score++;
