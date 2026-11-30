@@ -4739,6 +4739,18 @@
   .game-input:focus { box-shadow: 0 0 0 3px var(--ocre); }
   .game-input.correct { background: var(--verde); color: var(--paper); border-color: var(--verde); }
   .game-input.wrong { background: var(--rojo); color: var(--paper); border-color: var(--rojo); }
+  /* Word-order tiles: tap from the bank into the answer line */
+  .game-tile-answer { min-height: 58px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 10px 12px; border: 1px dashed var(--paper); border-radius: 4px; margin-top: 8px; }
+  .game-tile-answer.correct { border-style: solid; border-color: var(--verde); background: rgba(74, 124, 89, 0.25); }
+  .game-tile-answer.wrong { border-style: solid; border-color: var(--rojo); background: rgba(196, 61, 42, 0.2); }
+  .game-tile-empty { opacity: 0.55; font-size: 15px; }
+  .game-tile-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .game-tile { font-family: 'JetBrains Mono', monospace; font-size: 18px; padding: 10px 16px; border-radius: 3px;
+    border: 1px solid var(--paper); background: transparent; color: var(--paper); cursor: pointer; }
+  .game-tile.placed { background: var(--paper); color: var(--ink); }
+  .game-tile.used { visibility: hidden; }
+  .game-tile:disabled { cursor: default; }
   .game-feedback {
     margin-top: 16px;
     min-height: 24px;

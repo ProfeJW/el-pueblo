@@ -1454,7 +1454,7 @@
     viajes: 'Travel', literatura: 'Literature', familia: 'Family',
     comida: 'Food', saludos: 'Greetings', deportes: 'Sports',
     colores: 'Colors', clases: 'Classes', salon: 'Classroom',
-    relaciones: 'Relationships', adjetivos: 'Adjectives', adverbios: 'Adverbs',
+    relaciones: 'Relationships', adjetivos: 'Adjectives', describir: 'Describing People & Places', adverbios: 'Adverbs',
     cuerpo: 'Body Parts', peru: '🇵🇪 Perú', espana: '🇪🇸 España',
     argentina: '🇦🇷 Argentina', mexico: '🇲🇽 México', colombia: '🇨🇴 Colombia',
     guatemala: '🇬🇹 Guatemala', honduras: '🇭🇳 Honduras', uruguay: '🇺🇾 Uruguay', paraguay: '🇵🇾 Paraguay',
@@ -2494,7 +2494,20 @@
     // `choices`, e.g. the article game) or the standard typed-answer input.
     const useChoices = gameState.current.choices && Array.isArray(gameState.current.choices)
       && gameState.mode !== 'type';
-    const interactionHtml = useChoices
+    const useTiles = Array.isArray(gameState.current.tiles);
+    const interactionHtml = useTiles
+      ? `<div class="game-tile-answer" id="tileAnswer" aria-label="Your answer"></div>
+         <div class="game-tile-bank" id="tileBank">
+           ${gameState.current.tiles.map((t, i) =>
+             `<button type="button" class="game-tile" data-i="${i}" onclick="tapGameTile(${i})">${escapeHtml(t)}</button>`).join('')}
+         </div>
+         <div class="game-feedback" id="gameFeedback" role="status" aria-live="polite">&nbsp;</div>
+         <div style="margin-top: 24px;">
+           <button class="btn primary" style="border-color: var(--paper); background: var(--paper); color: var(--ink);" onclick="submitTiles()">Check ↵</button>
+           <button class="btn" style="border-color: var(--paper); color: var(--paper); margin-left: 8px;" onclick="clearGameTiles()">Clear</button>
+           <button class="btn" style="border-color: var(--paper); color: var(--paper); margin-left: 8px;" onclick="skipGameRound()">Skip</button>
+         </div>`
+      : useChoices
       ? `<div class="game-choice-row" id="choiceRow" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">
            ${gameState.current.choices.map(ch =>
              `<button type="button" class="game-choice" data-val="${ch}"
@@ -2527,6 +2540,8 @@
         ${interactionHtml}
       </div>
     `;
+
+    if (useTiles) { gameTileOrder = []; renderGameTiles(); }
 
     // Start the visible ticker for sprints (ticks the on-screen timer every 100ms)
     if (gameState.isSprint) startSprintTicker();
@@ -2631,6 +2646,64 @@
       isCorrect
     });
 
+    setTimeout(() => renderGameRound(), gameRoundDelay(1500, isCorrect));
+  }
+
+  // ---- Tile rounds (Word order) -------------------------------------------
+  // Tap a tile in the bank to add it to the answer line; tap a placed tile to
+  // send it back. Check grades the joined words like a typed answer.
+  let gameTileOrder = [];
+  function renderGameTiles() {
+    const ans = document.getElementById('tileAnswer');
+    if (!ans || !gameState || !gameState.current) return;
+    const tiles = gameState.current.tiles;
+    ans.innerHTML = gameTileOrder.length
+      ? gameTileOrder.map(i => `<button type="button" class="game-tile placed" onclick="untapGameTile(${i})">${escapeHtml(tiles[i])}</button>`).join('')
+      : '<span class="game-tile-empty">Tap the words in order…</span>';
+    document.querySelectorAll('#tileBank .game-tile').forEach(b => {
+      b.classList.toggle('used', gameTileOrder.indexOf(+b.getAttribute('data-i')) !== -1);
+    });
+  }
+  function tapGameTile(i) {
+    if (!gameState || gameState._answered || gameTileOrder.indexOf(i) !== -1) return;
+    gameTileOrder.push(i);
+    renderGameTiles();
+  }
+  function untapGameTile(i) {
+    if (!gameState || gameState._answered) return;
+    gameTileOrder = gameTileOrder.filter(x => x !== i);
+    renderGameTiles();
+  }
+  function clearGameTiles() {
+    if (!gameState || gameState._answered) return;
+    gameTileOrder = [];
+    renderGameTiles();
+  }
+  function submitTiles() {
+    if (!gameState || !gameState.current || gameState._answered || !gameTileOrder.length) return;
+    gameState._answered = true;
+    const raw = gameTileOrder.map(i => gameState.current.tiles[i]).join(' ');
+    const user = normalize(raw);
+    const isCorrect = (gameState.current.validAnswers || [gameState.current.answer]).some(a => normalize(a) === user);
+    const fb = document.getElementById('gameFeedback');
+    const ans = document.getElementById('tileAnswer');
+    if (isCorrect) {
+      gameState.score++;
+      if (ans) ans.classList.add('correct');
+      fb.innerHTML = '✓ ' + escapeHtml(gameState.current.answer) + gameFeedbackWhy();
+      fb.className = 'game-feedback correct';
+    } else {
+      if (ans) ans.classList.add('wrong');
+      fb.innerHTML = '✗ Correct answer: ' + escapeHtml(gameState.current.answer) + gameFeedbackWhy(raw);
+      fb.className = 'game-feedback wrong';
+    }
+    document.querySelectorAll('#tileBank .game-tile, #tileAnswer .game-tile').forEach(b => { b.disabled = true; });
+    gameState.history.push({
+      prompt: gameReviewPrompt(),
+      userAnswer: raw,
+      correctAnswer: gameState.current.answer,
+      isCorrect
+    });
     setTimeout(() => renderGameRound(), gameRoundDelay(1500, isCorrect));
   }
 

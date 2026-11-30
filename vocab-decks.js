@@ -1123,6 +1123,80 @@ window.ELP_DECKS = {
       { word: 'caro / cara', cat: 'Adjective', back: 'expensive', ex: '"Esta camisa es muy cara."', exEn: 'This shirt is very expensive.' },
       { word: 'barato / barata', cat: 'Adjective', back: 'cheap', ex: '"Compré una mochila barata."', exEn: 'I bought a cheap backpack.' }
     ],
+    describir: [
+      // From the "Adjectives & Locations / Verbs / Prepositions / People" vocab list.
+      // Appearance
+      { word: 'alto / alta', cat: 'Adjective · appearance', back: 'tall', ex: '"La chica es alta."', exEn: 'The girl is tall.' },
+      { word: 'bajo / baja', cat: 'Adjective · appearance', back: 'short (height)', ex: '"Los niños son bajos."', exEn: 'The children are short.' },
+      { word: 'gordo / gorda', cat: 'Adjective · appearance', back: 'fat / chubby', ex: '"Mi gato es gordo."', exEn: 'My cat is fat.' },
+      { word: 'flaco / flaca', cat: 'Adjective · appearance', back: 'skinny / thin', ex: '"El perro está muy flaco."', exEn: 'The dog is very skinny.' },
+      { word: 'gringo / gringa', cat: 'Adjective / Noun · informal', back: 'American / foreigner (informal — tone can be friendly or rude)', ex: '"Me dicen gringo porque soy de Ohio."', exEn: 'They call me gringo because I\'m from Ohio.' },
+      { word: 'de piel clara', cat: 'Phrase · appearance', back: 'light-skinned (never changes form)', ex: '"Es una mujer de piel clara."', exEn: 'She is a light-skinned woman.' },
+      { word: 'moreno / morena', cat: 'Adjective · appearance', back: 'dark-haired / dark-skinned', ex: '"Mi hermano es moreno."', exEn: 'My brother is dark-haired.' },
+      { word: 'asiático / asiática', cat: 'Adjective · origin', back: 'Asian', ex: '"Me gusta la comida asiática."', exEn: 'I like Asian food.' },
+      { word: 'guapo / guapa', cat: 'Adjective · appearance', back: 'good-looking / handsome', ex: '"El actor es muy guapo."', exEn: 'The actor is very good-looking.' },
+      { word: 'feo / fea', cat: 'Adjective · appearance', back: 'ugly', ex: '"La calle es fea."', exEn: 'The street is ugly.' },
+      { word: 'bonito / bonita', cat: 'Adjective · appearance', back: 'pretty / nice', ex: '"Es un parque bonito."', exEn: 'It\'s a pretty park.' },
+      { word: 'hermoso / hermosa', cat: 'Adjective · appearance', back: 'beautiful', ex: '"La biblioteca es hermosa."', exEn: 'The library is beautiful.' },
+      { word: 'pelirrojo / pelirroja', cat: 'Adjective · hair', back: 'red-haired', ex: '"La niña es pelirroja."', exEn: 'The girl is red-haired.' },
+      { word: 'rubio / rubia', cat: 'Adjective · hair', back: 'blond(e)', ex: '"Los chicos son rubios."', exEn: 'The boys are blond.' },
+      { word: 'de pelo castaño', cat: 'Phrase · hair', back: 'brown-haired (never changes form)', ex: '"Las chicas de pelo castaño son mis primas."', exEn: 'The brown-haired girls are my cousins.' },
+      { word: 'de pelo negro', cat: 'Phrase · hair', back: 'black-haired (never changes form)', ex: '"El profesor de pelo negro es simpático."', exEn: 'The black-haired teacher is nice.' },
+      { word: 'joven', cat: 'Adjective · age', back: 'young (plural: jóvenes)', ex: '"Las profesoras son jóvenes."', exEn: 'The teachers are young.' },
+      { word: 'viejo / vieja', cat: 'Adjective · age', back: 'old', ex: '"El estadio es viejo."', exEn: 'The stadium is old.' },
+      // Size
+      { word: 'grande', cat: 'Adjective · size', back: 'big / large', ex: '"La escuela es grande."', exEn: 'The school is big.' },
+      { word: 'pequeño / pequeña', cat: 'Adjective · size', back: 'small / little', ex: '"Es una tienda pequeña."', exEn: 'It\'s a small store.' },
+      // Personality
+      { word: 'ambicioso / ambiciosa', cat: 'Adjective · personality', back: 'ambitious', ex: '"La chica es muy ambiciosa."', exEn: 'The girl is very ambitious.' },
+      { word: 'inteligente', cat: 'Adjective · personality', back: 'smart / intelligent', ex: '"Los niños son inteligentes."', exEn: 'The children are smart.' },
+      { word: 'perezoso / perezosa', cat: 'Adjective · personality', back: 'lazy', ex: '"Mi perro es perezoso."', exEn: 'My dog is lazy.' },
+      { word: 'cómico / cómica', cat: 'Adjective · personality', back: 'funny / comical', ex: '"Es una película cómica."', exEn: 'It\'s a funny movie.' },
+      { word: 'chistoso / chistosa', cat: 'Adjective · personality', back: 'funny (tells jokes)', ex: '"Mi tío es muy chistoso."', exEn: 'My uncle is very funny.' },
+      { word: 'gracioso / graciosa', cat: 'Adjective · personality', back: 'funny / amusing', ex: '"La profesora es graciosa."', exEn: 'The teacher is funny.' },
+      { word: 'serio / seria', cat: 'Adjective · personality', back: 'serious', ex: '"El profesor es serio."', exEn: 'The teacher is serious.' },
+      { word: 'tonto / tonta', cat: 'Adjective · personality', back: 'silly / dumb', ex: '"¡Qué pregunta tan tonta!"', exEn: 'What a silly question!' },
+      { word: 'organizado / organizada', cat: 'Adjective · personality', back: 'organized', ex: '"La oficina está muy organizada."', exEn: 'The office is very organized.' },
+      { word: 'desorganizado / desorganizada', cat: 'Adjective · personality', back: 'disorganized', ex: '"Mi casa es un poco desorganizada."', exEn: 'My house is a little disorganized.' },
+      { word: 'trabajador / trabajadora', cat: 'Adjective · personality', back: 'hard-working', ex: '"Las profesoras son trabajadoras."', exEn: 'The teachers are hard-working.' },
+      // Quality
+      { word: 'bueno / buena', cat: 'Adjective · quality', back: 'good', ex: '"Es una clase buena."', exEn: 'It\'s a good class.' },
+      { word: 'malo / mala', cat: 'Adjective · quality', back: 'bad', ex: '"El partido fue malo."', exEn: 'The game was bad.' },
+      { word: 'fácil', cat: 'Adjective · quality', back: 'easy (plural: fáciles)', ex: '"La clase es fácil."', exEn: 'The class is easy.' },
+      { word: 'difícil', cat: 'Adjective · quality', back: 'difficult / hard (plural: difíciles)', ex: '"Las clases son difíciles."', exEn: 'The classes are hard.' },
+      // Verbs
+      { word: 'ser', cat: 'Verb · irregular', back: 'to be (what someone/something is like)', ex: '"La chica es alta."', exEn: 'The girl is tall.' },
+      { word: 'estar', cat: 'Verb · irregular', back: 'to be (location, how someone feels)', ex: '"El profesor está en la oficina."', exEn: 'The teacher is in the office.' },
+      { word: 'tener', cat: 'Verb · irregular', back: 'to have', ex: '"La niña tiene el pelo negro."', exEn: 'The girl has black hair.' },
+      { word: 'venir', cat: 'Verb · irregular', back: 'to come', ex: '"Los chicos vienen del parque."', exEn: 'The boys are coming from the park.' },
+      // Prepositions
+      { word: 'en', cat: 'Preposition', back: 'in / at / on', ex: '"Estoy en la biblioteca."', exEn: 'I\'m at the library.' },
+      { word: 'de', cat: 'Preposition', back: 'of / from (de + el = del)', ex: '"Vengo del gimnasio."', exEn: 'I\'m coming from the gym.' },
+      { word: 'a', cat: 'Preposition', back: 'to / at (a + el = al)', ex: '"Voy al parque."', exEn: 'I\'m going to the park.' },
+      // People
+      { word: 'el chico', cat: 'Noun · Masculine', back: 'boy / guy', ex: '"El chico es alto."', exEn: 'The boy is tall.' },
+      { word: 'la chica', cat: 'Noun · Feminine', back: 'girl', ex: '"La chica es rubia."', exEn: 'The girl is blonde.' },
+      { word: 'el niño', cat: 'Noun · Masculine', back: 'boy / child', ex: '"El niño es pequeño."', exEn: 'The boy is little.' },
+      { word: 'la niña', cat: 'Noun · Feminine', back: 'girl / child', ex: '"La niña es chistosa."', exEn: 'The girl is funny.' },
+      { word: 'el profesor', cat: 'Noun · Masculine', back: 'teacher (male)', ex: '"El profesor es trabajador."', exEn: 'The teacher is hard-working.' },
+      { word: 'la profesora', cat: 'Noun · Feminine', back: 'teacher (female)', ex: '"La profesora es organizada."', exEn: 'The teacher is organized.' },
+      // Articles
+      { word: 'el, la, los, las', cat: 'Definite articles', back: 'the (masc. sing., fem. sing., masc. plural, fem. plural)', ex: '"Los chicos y las chicas."', exEn: 'The boys and the girls.' },
+      { word: 'un, una', cat: 'Indefinite articles', back: 'a / an (masc., fem.)', ex: '"Un parque y una tienda."', exEn: 'A park and a store.' },
+      { word: 'unos, unas', cat: 'Indefinite articles', back: 'some (masc., fem.)', ex: '"Unos niños y unas niñas."', exEn: 'Some boys and some girls.' },
+      // Places
+      { word: 'la tienda', cat: 'Noun · Feminine', back: 'store', ex: '"La tienda es pequeña."', exEn: 'The store is small.' },
+      { word: 'la escuela', cat: 'Noun · Feminine', back: 'school', ex: '"La escuela es grande."', exEn: 'The school is big.' },
+      { word: 'el partido', cat: 'Noun · Masculine', back: 'game / match', ex: '"El partido es en el estadio."', exEn: 'The game is at the stadium.' },
+      { word: 'la clase', cat: 'Noun · Feminine', back: 'class', ex: '"La clase de español es fácil."', exEn: 'Spanish class is easy.' },
+      { word: 'el parque', cat: 'Noun · Masculine', back: 'park', ex: '"Los niños están en el parque."', exEn: 'The children are at the park.' },
+      { word: 'la casa', cat: 'Noun · Feminine', back: 'house / home', ex: '"La casa es vieja."', exEn: 'The house is old.' },
+      { word: 'el gimnasio', cat: 'Noun · Masculine', back: 'gym', ex: '"El gimnasio es nuevo."', exEn: 'The gym is new.' },
+      { word: 'la oficina', cat: 'Noun · Feminine', back: 'office', ex: '"La profesora está en la oficina."', exEn: 'The teacher is in the office.' },
+      { word: 'la biblioteca', cat: 'Noun · Feminine', back: 'library', ex: '"La biblioteca es hermosa."', exEn: 'The library is beautiful.' },
+      { word: 'el estadio', cat: 'Noun · Masculine', back: 'stadium', ex: '"El estadio es muy grande."', exEn: 'The stadium is very big.' },
+      { word: 'la calle', cat: 'Noun · Feminine', back: 'street', ex: '"La calle es larga."', exEn: 'The street is long.' }
+    ],
     adverbios: [
       // Time
       { word: 'ahora', cat: 'Adverb · time', back: 'now', ex: '"Necesito hablarte ahora."', exEn: 'I need to talk to you now.' },
