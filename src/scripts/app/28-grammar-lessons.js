@@ -167,8 +167,8 @@
       ]
     },
     'adjective-agreement': {
-      games: ['adjectives'],
-      decks: ['adjetivos', 'colores', 'ropa', 'animales'],
+      games: ['adjectives', 'adj-order', 'adj-fixit'],
+      decks: ['describir', 'adjetivos', 'colores', 'ropa', 'animales'],
       pdfs: [],
       links: [
         { label: "Adjectives with ser", url: 'https://docs.google.com/document/d/1iiOhhv90nNPO4hTNj3d99nfRqEacqdLK0gP17Bxz_uE/edit?usp=sharing' },
@@ -8402,7 +8402,7 @@
         cotidiano: 'Everyday', familia: 'Family', comida: 'Food', saludos: 'Greetings',
         viajes: 'Travel', deportes: 'Sports', colores: 'Colors', clases: 'Classes',
         salon: 'Classroom', escuela: 'School Life', relaciones: 'Relationships',
-        adjetivos: 'Adjectives', adverbios: 'Adverbs', cuerpo: 'Body parts', peru: 'Perú', espana: 'España', argentina: 'Argentina', mexico: 'México', colombia: 'Colombia', diadelosmuertos: 'Día de los Muertos', futbol: 'El fútbol', cumpleanos: '¡Feliz cumpleaños!', emociones: 'Emotions',
+        adjetivos: 'Adjectives', describir: 'Describing people & places', adverbios: 'Adverbs', cuerpo: 'Body parts', peru: 'Perú', espana: 'España', argentina: 'Argentina', mexico: 'México', colombia: 'Colombia', diadelosmuertos: 'Día de los Muertos', futbol: 'El fútbol', cumpleanos: '¡Feliz cumpleaños!', emociones: 'Emotions',
         literatura: 'Literature', verbosAr: '-AR verbs', verbosEr: '-ER verbs', verbosIr: '-IR verbs',
         gente: 'People', pronombres: 'Pronouns', teneridioms: 'Tener idioms', numeros: 'Numbers',
         calendario: 'Calendar', tiempo: 'Weather & seasons', aeropuerto: 'Air travel', rutina: 'Daily routine',
