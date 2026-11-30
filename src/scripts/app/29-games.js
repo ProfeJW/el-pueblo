@@ -1708,6 +1708,39 @@
     return total === 10 ? score : Math.floor(score * 10 / Math.max(1, total));
   }
 
+  // Pick `n` words spread across the whole deck instead of purely at random,
+  // so a deck that is mostly adjectives still brings in its places, people,
+  // verbs, etc. Groups come from an entry's `grp` (set on decks that need it,
+  // e.g. describir) or else from its category ("Noun · Feminine" → "Noun").
+  // Each group's share is weighted by the square root of its size: big groups
+  // still get the most rounds, small groups always show up.
+  function vocabSpreadPick(deck, n) {
+    const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+    if (deck.length <= n) return shuffle(deck);
+    const groups = {};
+    deck.forEach(e => {
+      const g = e.grp || String(e.cat || '').split(/[·(\/]/)[0].trim().toLowerCase() || 'other';
+      (groups[g] = groups[g] || []).push(e);
+    });
+    const keys = Object.keys(groups);
+    const w = keys.map(k => Math.sqrt(groups[k].length));
+    const wSum = w.reduce((a, b) => a + b, 0);
+    let quota = keys.map((k, i) => Math.min(groups[k].length, Math.floor(n * w[i] / wSum)));
+    // Hand out what's left, largest remainder first, never past a group's size
+    let left = n - quota.reduce((a, b) => a + b, 0);
+    const order = keys.map((k, i) => i).sort((i, j) => (n * w[j] / wSum % 1) - (n * w[i] / wSum % 1));
+    while (left > 0) {
+      let gave = false;
+      for (const i of order) {
+        if (left > 0 && quota[i] < groups[keys[i]].length) { quota[i]++; left--; gave = true; }
+      }
+      if (!gave) break;
+    }
+    const picked = [];
+    keys.forEach((k, i) => { picked.push(...shuffle(groups[k]).slice(0, quota[i])); });
+    return shuffle(picked);
+  }
+
   function setVocabDirection(dir) {
     if (!vocabState) return;
     vocabState.direction = dir;
@@ -1790,9 +1823,8 @@
   function beginVocabRound(deckKey) {
     const deck = decks[deckKey];
     if (!deck || deck.length < 10 || !vocabState) return;
-    const shuffled = [...deck].sort(() => Math.random() - 0.5);
     vocabState.deck = deckKey;
-    vocabState.items = shuffled.slice(0, VOCAB_ROUNDS);
+    vocabState.items = vocabSpreadPick(deck, VOCAB_ROUNDS);
     // Even split of directions, shuffled: 'es' = answer in Spanish, 'en' = in English.
     vocabState.direction = 'mixed';
     vocabState.dirs = vocabState.items.map((_, i) => (i % 2 ? 'es' : 'en')).sort(() => Math.random() - 0.5);
