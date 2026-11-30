@@ -1694,11 +1694,23 @@
   function startVocabGame(mode) {
     // Preserve the direction choice across "play again"
     const prevDir = vocabState && vocabState.mode === mode ? vocabState.direction : 'mixed';
-    vocabState = { mode, direction: prevDir, deck: null, items: [], round: 0, score: 0, history: [], answered: false, currentEntry: null, currentDir: null };
+    const prevLen = vocabState && vocabState.mode === mode ? vocabState.length : 10;
+    vocabState = { mode, direction: prevDir, length: prevLen || 10, deck: null, items: [], round: 0, score: 0, history: [], answered: false, currentEntry: null, currentDir: null };
     renderVocabDeckPicker();
   }
 
   function vocabGameId() { return vocabState.mode === 'mc' ? 'vocab-mc' : 'vocab-type'; }
+
+  // 10 or 20 rounds. A 20-round game is scored out of 10 for Lucas and the
+  // personal best (14/20 counts as 7/10), so either length earns the same.
+  function setVocabLength(n) {
+    if (!vocabState) return;
+    vocabState.length = n === 20 ? 20 : 10;
+    renderVocabDeckPicker();
+  }
+  function vocabScoreOutOf10(score, total) {
+    return total === 10 ? score : Math.floor(score * 10 / Math.max(1, total));
+  }
 
   function setVocabDirection(dir) {
     if (!vocabState) return;
@@ -1720,12 +1732,17 @@
         <h2 style="font-family:'DM Serif Display',serif;font-size:32px;font-weight:400;margin-bottom:8px;">${isMc ? 'Pick' : 'Type'} <em style="color:var(--rojo);font-style:italic;">it</em></h2>
         <p style="color:var(--ink-soft);font-size:15px;margin-bottom:8px;">${isMc
           ? 'Four choices, one right answer. A friendly way into any deck.'
-          : 'We show a word, you type the translation. No choices to lean on.'} 10 rounds.${best > 0 ? ' Your best: ' + best + '/10.' : ''}</p>
+          : 'We show a word, you type the translation. No choices to lean on.'}${best > 0 ? ' Your best: ' + best + '/10.' : ''}</p>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
           <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--ink-soft);">You answer in:</span>
           ${dirPill('es', 'Spanish')}
           ${dirPill('en', 'English')}
           ${dirPill('mixed', 'Mixed')}
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--ink-soft);">Rounds:</span>
+          <button class="pill ${vocabState.length !== 20 ? 'active' : ''}" onclick="setVocabLength(10)">10 words</button>
+          <button class="pill ${vocabState.length === 20 ? 'active' : ''}" onclick="setVocabLength(20)">20 words</button>
         </div>
         <div class="match-deck-grid">
           ${deckKeys.map(k => `
@@ -1790,7 +1807,7 @@
     if (!deck || deck.length < 10 || !vocabState) return;
     const shuffled = [...deck].sort(() => Math.random() - 0.5);
     vocabState.deck = deckKey;
-    vocabState.items = shuffled.slice(0, 10);
+    vocabState.items = shuffled.slice(0, vocabState.length === 20 ? 20 : 10);
     vocabState.round = 0;
     vocabState.score = 0;
     vocabState.history = [];
@@ -1932,7 +1949,9 @@
     const container = document.getElementById('game-detail-content');
     if (!vs || !container) return;
     const gameId = vocabGameId();
-    const score = vs.score;
+    const total = vs.items.length;
+    const raw = vs.score;
+    const score = vocabScoreOutOf10(raw, total); // tiers and best are out of 10
     const baseTier = GAMES[gameId].maxReward;
 
     let reward = 0, verdict = '';
@@ -1940,10 +1959,10 @@
     else if (score >= 9) { reward = Math.floor(baseTier * 0.7); verdict = 'Excellent'; }
     else if (score >= 7) { reward = Math.floor(baseTier * 0.5); verdict = 'Solid effort'; }
     else if (score >= 5) { reward = Math.floor(baseTier * 0.25); verdict = 'Keep practicing'; }
-    else { reward = 0; verdict = 'Try again — you need 5+ to earn'; }
+    else { reward = 0; verdict = 'Try again — you need ' + Math.ceil(total / 2) + '+ to earn'; }
 
     const isNewBest = score > getGameBestScore(gameId);
-    if (isNewBest && reward > 0) awardCoins(reward, verdict + ' (' + score + '/10) — new best!');
+    if (isNewBest && reward > 0) awardCoins(reward, verdict + ' (' + raw + '/' + total + ') — new best!');
     setGameBestScore(gameId, score);
     saveState();
 
@@ -1957,8 +1976,8 @@
 
     container.innerHTML = `
       <div class="game-results">
-        ${activityStampHtml(GAMES[gameId].title, [MATCH_DECK_LABELS[vs.deck] || vs.deck, 'answered in ' + (vs.direction === 'es' ? 'Spanish' : vs.direction === 'en' ? 'English' : 'mixed languages')], score + '/10')}
-        <h3>${score}/10 — <em>${verdict}</em></h3>
+        ${activityStampHtml(GAMES[gameId].title, [MATCH_DECK_LABELS[vs.deck] || vs.deck, 'answered in ' + (vs.direction === 'es' ? 'Spanish' : vs.direction === 'en' ? 'English' : 'mixed languages')], raw + '/' + total)}
+        <h3>${raw}/${total} — <em>${verdict}</em></h3>
         <p style="color:var(--ink-soft);font-size:14px;margin-bottom:8px;">${MATCH_DECK_LABELS[vs.deck] || vs.deck} · answered in ${vs.direction === 'es' ? 'Spanish' : vs.direction === 'en' ? 'English' : 'mixed languages'}</p>
         ${isNewBest && reward > 0
           ? `<p style="color:var(--verde);font-weight:600;margin-bottom:16px;">+${reward} Lucas — new personal best!</p>`

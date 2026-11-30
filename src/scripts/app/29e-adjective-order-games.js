@@ -3,7 +3,9 @@
   // ----------------------------------------------------------------------------
   // Two games built on the "Describing people & places" deck (describir):
   //   'adj-order'  — tap word tiles into the right Spanish order. Noun before
-  //                  adjective, agreement, ser/estar/tener/venir, del/al.
+  //                  adjective, agreement, ser/estar/tener/venir, el/la/un/una.
+  //                  No contractions (del/al) yet — the class hasn't had them,
+  //                  so venir de never meets a definite masculine place.
   //   'adj-fixit'  — a phrase or sentence with exactly ONE mistake. The noun is
   //                  shown in bold and is always right, so there is one fix:
   //                  "la profesora serio" can only become "la profesora seria",
@@ -84,6 +86,14 @@
   function aoIdx(g, plural) { return (plural ? 2 : 0) + (g === 'f' ? 1 : 0); }
   function aoDef(g, plural) { return ['el', 'la', 'los', 'las'][aoIdx(g, plural)]; }
   function aoIndef(g, plural) { return ['un', 'una', 'unos', 'unas'][aoIdx(g, plural)]; }
+  // Definite or indefinite, with the English to match.
+  function aoArt(g, plural, indef) { return indef ? aoIndef(g, plural) : aoDef(g, plural); }
+  function aoEnArt(plural, indef, word) {
+    if (!indef) return 'the';
+    if (plural) return 'some';
+    return /^[aeiou]/i.test(word) ? 'an' : 'a';
+  }
+  function aoCoin(p) { return Math.random() < p; }
   function aoNounWord(n, plural) { return plural ? n.p : n.s; }
   function aoAdjsFor(n) { return AO_ADJ.filter(a => a.use === 'b' || a.use === n.k); }
   // Pairs that make a silly sentence together ("tall and short").
@@ -146,11 +156,11 @@
     },
     // The girls are tall and funny. → Las chicas son altas y chistosas.
     function sentenceSer() {
-      const n = aoPick(AO_NOUN), pl = Math.random() < 0.5, [a, b] = aoTwoAdjs(n);
+      const n = aoPick(AO_NOUN), pl = Math.random() < 0.5, [a, b] = aoTwoAdjs(n), ind = aoCoin(0.3);
       const i = aoIdx(n.g, pl);
-      const art = aoDef(n.g, pl);
+      const art = aoArt(n.g, pl, ind);
       return {
-        en: 'The ' + n.en[pl ? 1 : 0] + ' ' + (pl ? 'are' : 'is') + ' ' + a.en + ' and ' + b.en + '.',
+        en: aoCap(aoEnArt(pl, ind, n.en[pl ? 1 : 0])) + ' ' + n.en[pl ? 1 : 0] + ' ' + (pl ? 'are' : 'is') + ' ' + a.en + ' and ' + b.en + '.',
         words: [art, aoNounWord(n, pl), aoSer(pl), a.f[i], 'y', b.f[i]],
         alts: [[art, aoNounWord(n, pl), aoSer(pl), b.f[i], 'y', a.f[i]]],
         why: 'Ser describes what someone or something is like. Both adjectives match ' + aoNounWord(n, pl) + ' (' + aoGN(n.g, pl) + ').'
@@ -159,34 +169,37 @@
     // The teacher is in the library. → La profesora está en la biblioteca.
     function sentenceEstar() {
       const n = aoPick(AO_PEOPLE), pl = Math.random() < 0.45, p = aoPick(AO_PLACES);
+      const ind = aoCoin(0.3), pind = aoCoin(0.35);
       return {
-        en: 'The ' + n.en[pl ? 1 : 0] + ' ' + (pl ? 'are' : 'is') + (/^(clase|oficina)$/.test(p.s) ? ' in the ' : ' at the ') + p.en[0] + '.',
-        words: [aoDef(n.g, pl), aoNounWord(n, pl), aoEstar(pl), 'en', aoDef(p.g, false), p.s],
+        en: aoCap(aoEnArt(pl, ind, n.en[pl ? 1 : 0])) + ' ' + n.en[pl ? 1 : 0] + ' ' + (pl ? 'are' : 'is')
+          + (/^(clase|oficina)$/.test(p.s) ? ' in ' : ' at ') + aoEnArt(false, pind, p.en[0]) + ' ' + p.en[0] + '.',
+        words: [aoArt(n.g, pl, ind), aoNounWord(n, pl), aoEstar(pl), 'en', aoArt(p.g, false, pind), p.s],
         distractor: aoSer(pl),
         why: 'Location uses estar, not ser: ' + aoEstar(pl) + ' en…'
       };
     },
-    // The boy is coming from the park. → El chico viene del parque.
+    // The boy is coming from a park. → El chico viene de un parque.
+    // No contractions yet: a masculine place always takes "un", never "el".
     function sentenceVenir() {
-      const n = aoPick(AO_PEOPLE), pl = Math.random() < 0.4, p = aoPick(AO_PLACES);
+      const n = aoPick(AO_PEOPLE), pl = Math.random() < 0.4, p = aoPick(AO_PLACES), ind = aoCoin(0.3);
       const verb = pl ? 'vienen' : 'viene';
-      const tail = p.g === 'm' ? ['del', p.s] : ['de', 'la', p.s];
+      const pind = p.g === 'm' ? true : aoCoin(0.4);
       return {
-        en: 'The ' + n.en[pl ? 1 : 0] + ' ' + (pl ? 'are' : 'is') + ' coming from the ' + p.en[0] + '.',
-        words: [aoDef(n.g, pl), aoNounWord(n, pl), verb].concat(tail),
-        distractor: p.g === 'm' ? 'el' : null,
-        why: p.g === 'm' ? 'de + el always joins into del: viene del ' + p.s + '.' : 'de la never contracts — only de + el becomes del.'
+        en: aoCap(aoEnArt(pl, ind, n.en[pl ? 1 : 0])) + ' ' + n.en[pl ? 1 : 0] + ' ' + (pl ? 'are' : 'is') + ' coming from ' + aoEnArt(false, pind, p.en[0]) + ' ' + p.en[0] + '.',
+        words: [aoArt(n.g, pl, ind), aoNounWord(n, pl), verb, 'de', aoArt(p.g, false, pind), p.s],
+        distractor: aoArt(p.g === 'm' ? 'f' : 'm', false, pind),
+        why: 'venir de = to come from. ' + p.s + ' is ' + (p.g === 'f' ? 'feminine' : 'masculine') + ', so it\'s ' + aoArt(p.g, false, pind) + ' ' + p.s + '.'
       };
     },
     // The girl has black hair. → La chica tiene el pelo negro.
     function sentenceTener() {
       const n = aoPick(AO_PEOPLE), pl = Math.random() < 0.35;
       const color = aoPick([['negro', 'black'], ['castaño', 'brown'], ['rubio', 'blond'], ['corto', 'short'], ['largo', 'long']]);
-      const verb = pl ? 'tienen' : 'tiene';
+      const verb = pl ? 'tienen' : 'tiene', ind = aoCoin(0.3), art = aoArt(n.g, pl, ind);
       return {
-        en: 'The ' + n.en[pl ? 1 : 0] + ' ' + (pl ? 'have' : 'has') + ' ' + color[1] + ' hair.',
-        words: [aoDef(n.g, pl), aoNounWord(n, pl), verb, 'el', 'pelo', color[0]],
-        alts: [[aoDef(n.g, pl), aoNounWord(n, pl), verb, 'pelo', color[0]]],
+        en: aoCap(aoEnArt(pl, ind, n.en[pl ? 1 : 0])) + ' ' + n.en[pl ? 1 : 0] + ' ' + (pl ? 'have' : 'has') + ' ' + color[1] + ' hair.',
+        words: [art, aoNounWord(n, pl), verb, 'el', 'pelo', color[0]],
+        alts: [[art, aoNounWord(n, pl), verb, 'pelo', color[0]]],
         why: 'The color describes pelo (masculine singular), so it stays ' + color[0] + ' — even when the person is a girl.'
       };
     }
@@ -216,11 +229,12 @@
   // FIX THE MISTAKE — exactly one error; the bold noun is never the error.
   // ---------------------------------------------------------------------------
   function aoMakeFixRound() {
-    const kind = aoPick(['adjG', 'adjG', 'adjN', 'art', 'art', 'serEstar', 'del', 'order']);
-    const n = kind === 'serEstar' || kind === 'del' ? aoPick(AO_PEOPLE) : aoPick(AO_NOUN);
+    const kind = aoPick(['adjG', 'adjG', 'adjN', 'art', 'art', 'serEstar', 'order']);
+    const n = kind === 'serEstar' ? aoPick(AO_PEOPLE) : aoPick(AO_NOUN);
     const pl = Math.random() < 0.45;
     const nw = aoNounWord(n, pl);
-    const art = aoDef(n.g, pl);
+    const ind = aoCoin(0.35);
+    const art = aoArt(n.g, pl, ind);
     let right, wrong, why, label = 'One mistake — type the whole thing fixed';
 
     if (kind === 'adjG' || kind === 'adjN' || kind === 'order') {
@@ -238,7 +252,7 @@
         // the "wrong" order is never secretly fine (la joven profesora is).
         const after = AO_ADJ.filter(x => /^(pelirrojo|rubio|trabajador|perezoso|chistoso|organizado|desorganizado|inteligente)$/.test(x.f[0]));
         const b = aoPick(after), person = aoPick(AO_PEOPLE);
-        const nw2 = aoNounWord(person, pl), art2 = aoDef(person.g, pl), bf2 = b.f[aoIdx(person.g, pl)];
+        const nw2 = aoNounWord(person, pl), art2 = aoArt(person.g, pl, ind), bf2 = b.f[aoIdx(person.g, pl)];
         right = art2 + ' ' + nw2 + ' ' + bf2;
         wrong = art2 + ' ' + bf2 + ' <b>' + nw2 + '</b>';
         why = 'The adjective goes after the noun: ' + nw2 + ' ' + bf2 + '.';
@@ -260,7 +274,7 @@
       const a = aoPick(aoAdjsFor(n));
       const rf = a.f[aoIdx(n.g, pl)];
       // Wrong article: flip gender (keeps number, so only the article is off).
-      const wa = aoDef(n.g === 'm' ? 'f' : 'm', pl);
+      const wa = aoArt(n.g === 'm' ? 'f' : 'm', pl, ind);
       right = art + ' ' + nw + ' ' + rf;
       wrong = wa + ' <b>' + nw + '</b> ' + rf;
       why = nw + ' is ' + (n.g === 'f' ? 'feminine' : 'masculine') + ', so the article is ' + art + '.';
@@ -268,20 +282,14 @@
     }
 
     if (kind === 'serEstar') {
-      const p = aoPick(AO_PLACES);
-      right = aoCap(art) + ' ' + nw + ' ' + aoEstar(pl) + ' en ' + aoDef(p.g, false) + ' ' + p.s + '.';
-      wrong = aoCap(art) + ' <b>' + nw + '</b> ' + aoSer(pl) + ' en ' + aoDef(p.g, false) + ' ' + p.s + '.';
+      const p = aoPick(AO_PLACES), pa = aoArt(p.g, false, aoCoin(0.35));
+      right = aoCap(art) + ' ' + nw + ' ' + aoEstar(pl) + ' en ' + pa + ' ' + p.s + '.';
+      wrong = aoCap(art) + ' <b>' + nw + '</b> ' + aoSer(pl) + ' en ' + pa + ' ' + p.s + '.';
       why = 'Location uses estar: ' + aoEstar(pl) + ' en…';
       return aoFixReturn(wrong, right, [aoEstar(pl)], why, label);
     }
 
-    // del: "viene de el parque" → "viene del parque"
-    const p = aoPick(AO_PLACES.filter(x => x.g === 'm'));
-    const verb = pl ? 'vienen' : 'viene';
-    right = aoCap(art) + ' ' + nw + ' ' + verb + ' del ' + p.s + '.';
-    wrong = aoCap(art) + ' <b>' + nw + '</b> ' + verb + ' de el ' + p.s + '.';
-    why = 'de + el always joins into del.';
-    return aoFixReturn(wrong, right, ['del', 'del ' + p.s], why, label);
+    return aoFixReturn(wrong, right, [], why, label);
   }
   function aoFixReturn(wrongHtml, right, shortForms, why, label) {
     const plain = wrongHtml.replace(/<\/?b>/g, '');

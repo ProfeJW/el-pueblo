@@ -1168,11 +1168,11 @@ window.ELP_DECKS = {
       { word: 'ser', cat: 'Verb · irregular', back: 'to be (what someone/something is like)', ex: '"La chica es alta."', exEn: 'The girl is tall.' },
       { word: 'estar', cat: 'Verb · irregular', back: 'to be (location, how someone feels)', ex: '"El profesor está en la oficina."', exEn: 'The teacher is in the office.' },
       { word: 'tener', cat: 'Verb · irregular', back: 'to have', ex: '"La niña tiene el pelo negro."', exEn: 'The girl has black hair.' },
-      { word: 'venir', cat: 'Verb · irregular', back: 'to come', ex: '"Los chicos vienen del parque."', exEn: 'The boys are coming from the park.' },
+      { word: 'venir', cat: 'Verb · irregular', back: 'to come', ex: '"Los chicos vienen de la escuela."', exEn: 'The boys are coming from school.' },
       // Prepositions
       { word: 'en', cat: 'Preposition', back: 'in / at / on', ex: '"Estoy en la biblioteca."', exEn: 'I\'m at the library.' },
-      { word: 'de', cat: 'Preposition', back: 'of / from (de + el = del)', ex: '"Vengo del gimnasio."', exEn: 'I\'m coming from the gym.' },
-      { word: 'a', cat: 'Preposition', back: 'to / at (a + el = al)', ex: '"Voy al parque."', exEn: 'I\'m going to the park.' },
+      { word: 'de', cat: 'Preposition', back: 'of / from', ex: '"Vengo de la escuela."', exEn: 'I\'m coming from school.' },
+      { word: 'a', cat: 'Preposition', back: 'to / at', ex: '"Voy a la tienda."', exEn: 'I\'m going to the store.' },
       // People
       { word: 'el chico', cat: 'Noun · Masculine', back: 'boy / guy', ex: '"El chico es alto."', exEn: 'The boy is tall.' },
       { word: 'la chica', cat: 'Noun · Feminine', back: 'girl', ex: '"La chica es rubia."', exEn: 'The girl is blonde.' },
@@ -1181,9 +1181,9 @@ window.ELP_DECKS = {
       { word: 'el profesor', cat: 'Noun · Masculine', back: 'teacher (male)', ex: '"El profesor es trabajador."', exEn: 'The teacher is hard-working.' },
       { word: 'la profesora', cat: 'Noun · Feminine', back: 'teacher (female)', ex: '"La profesora es organizada."', exEn: 'The teacher is organized.' },
       // Articles
-      { word: 'el, la, los, las', cat: 'Definite articles', back: 'the (masc. sing., fem. sing., masc. plural, fem. plural)', ex: '"Los chicos y las chicas."', exEn: 'The boys and the girls.' },
-      { word: 'un, una', cat: 'Indefinite articles', back: 'a / an (masc., fem.)', ex: '"Un parque y una tienda."', exEn: 'A park and a store.' },
-      { word: 'unos, unas', cat: 'Indefinite articles', back: 'some (masc., fem.)', ex: '"Unos niños y unas niñas."', exEn: 'Some boys and some girls.' },
+      { word: 'el / la / los / las', cat: 'Definite articles', back: 'the (masc. sing. / fem. sing. / masc. plural / fem. plural)', ex: '"Los chicos y las chicas."', exEn: 'The boys and the girls.' },
+      { word: 'un / una', cat: 'Indefinite articles', back: 'a / an (masc. / fem.)', ex: '"Un parque y una tienda."', exEn: 'A park and a store.' },
+      { word: 'unos / unas', cat: 'Indefinite articles', back: 'some (masc. / fem.)', ex: '"Unos niños y unas niñas."', exEn: 'Some boys and some girls.' },
       // Places
       { word: 'la tienda', cat: 'Noun · Feminine', back: 'store', ex: '"La tienda es pequeña."', exEn: 'The store is small.' },
       { word: 'la escuela', cat: 'Noun · Feminine', back: 'school', ex: '"La escuela es grande."', exEn: 'The school is big.' },
