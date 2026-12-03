@@ -1454,7 +1454,7 @@
     viajes: 'Travel', literatura: 'Literature', familia: 'Family',
     comida: 'Food', saludos: 'Greetings', deportes: 'Sports',
     colores: 'Colors', clases: 'Classes', salon: 'Classroom',
-    relaciones: 'Relationships', adjetivos: 'Adjectives', describir: 'Describing People & Places', adverbios: 'Adverbs',
+    relaciones: 'Relationships', adjetivos: 'Adjectives 2', describir: 'Adjectives/Locations', adverbios: 'Adverbs',
     cuerpo: 'Body Parts', peru: '🇵🇪 Perú', espana: '🇪🇸 España',
     argentina: '🇦🇷 Argentina', mexico: '🇲🇽 México', colombia: '🇨🇴 Colombia',
     guatemala: '🇬🇹 Guatemala', honduras: '🇭🇳 Honduras', uruguay: '🇺🇾 Uruguay', paraguay: '🇵🇾 Paraguay',
