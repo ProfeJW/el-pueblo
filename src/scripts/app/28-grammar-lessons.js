@@ -8402,7 +8402,7 @@
         cotidiano: 'Everyday', familia: 'Family', comida: 'Food', saludos: 'Greetings',
         viajes: 'Travel', deportes: 'Sports', colores: 'Colors', clases: 'Classes',
         salon: 'Classroom', escuela: 'School Life', relaciones: 'Relationships',
-        adjetivos: 'Adjectives', describir: 'Describing people & places', adverbios: 'Adverbs', cuerpo: 'Body parts', peru: 'Perú', espana: 'España', argentina: 'Argentina', mexico: 'México', colombia: 'Colombia', diadelosmuertos: 'Día de los Muertos', futbol: 'El fútbol', cumpleanos: '¡Feliz cumpleaños!', emociones: 'Emotions',
+        adjetivos: 'Adjectives 2', describir: 'Adjectives/Locations', adverbios: 'Adverbs', cuerpo: 'Body parts', peru: 'Perú', espana: 'España', argentina: 'Argentina', mexico: 'México', colombia: 'Colombia', diadelosmuertos: 'Día de los Muertos', futbol: 'El fútbol', cumpleanos: '¡Feliz cumpleaños!', emociones: 'Emotions',
         literatura: 'Literature', verbosAr: '-AR verbs', verbosEr: '-ER verbs', verbosIr: '-IR verbs',
         gente: 'People', pronombres: 'Pronouns', teneridioms: 'Tener idioms', numeros: 'Numbers',
         calendario: 'Calendar', tiempo: 'Weather & seasons', aeropuerto: 'Air travel', rutina: 'Daily routine',

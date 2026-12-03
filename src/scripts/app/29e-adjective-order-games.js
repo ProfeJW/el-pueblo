@@ -1,7 +1,7 @@
   // ============================================================================
   // ADJECTIVE WORD ORDER + FIX THE MISTAKE
   // ----------------------------------------------------------------------------
-  // Two games built on the "Describing people & places" deck (describir):
+  // Two games built on the "Adjectives/Locations" deck (describir):
   //   'adj-order'  — tap word tiles into the right Spanish order. Noun before
   //                  adjective, agreement, ser/estar/tener/venir, el/la/un/una.
   //                  No contractions (del/al) yet — the class hasn't had them,
