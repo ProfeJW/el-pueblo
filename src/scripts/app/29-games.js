@@ -1776,7 +1776,7 @@
 
   // English side of a deck entry, cleaned the same way Match it does
   function vocabCleanEn(back) {
-    return (back || '').replace(/\s*\(.*?\)\s*/g, '').split(/[;,]/)[0].trim() || back;
+    return (back || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').split(/[;,]/)[0].trim() || back;
   }
 
   // All answers accepted for an entry in a given direction
@@ -1786,6 +1786,7 @@
       // Answer in Spanish: each slash-variant, with and without its article —
       // and number-forgiving: "la aduana" also accepts "aduanas" / "las aduanas"
       // (English glosses like "customs" read as plural, so students pluralize).
+      variants.push(String(entry.word).trim(), String(entry.word).replace(/\s*\(.*?\)\s*/g, ' ').trim());
       String(entry.word).split('/').forEach(part => {
         const t = part.trim();
         if (!t) return;
@@ -1809,6 +1810,7 @@
       variants.push(back);
       const stripped = back.replace(/\s*\(.*?\)\s*/g, ' ').trim();
       if (stripped) variants.push(stripped);
+      variants.push(vocabCleanEn(back));
       stripped.split(/[;,\/]/).forEach(part => {
         const t = part.trim();
         if (!t) return;
@@ -1933,7 +1935,7 @@
   }
   function vocabMatches(userRaw, acceptedList, entry, dir) {
     const user = normalize(userRaw);
-    if (acceptedList.some(a => normalize(a) === user)) return true;
+    if (answerMatches(userRaw, acceptedList)) return true;
     const u = vocabSplitArticle(userRaw);
     if (!u.art) return false;
     if (dir === 'es' && VOCAB_ART_ES[u.art]) {
@@ -2317,7 +2319,7 @@
     // correct "how many" instead of being marked wrong for the extra guess.
     const accepted = (q.validAnswers || [q.answer]).map(normalize);
     const guesses = input.value.split('/').map(normalize).filter(Boolean);
-    const isCorrect = guesses.some(g => accepted.indexOf(g) !== -1);
+    const isCorrect = guesses.some(g => accepted.indexOf(g) !== -1) || answerMatches(input.value, q.validAnswers || [q.answer]);
     const fb = document.getElementById('gameFeedback');
     if (isCorrect) {
       rs.score++;
@@ -2684,9 +2686,9 @@
     // Some games (like time-telling) accept multiple valid answers
     let isCorrect = false;
     if (gameState.current.validAnswers && Array.isArray(gameState.current.validAnswers)) {
-      isCorrect = gameState.current.validAnswers.some(ans => normalize(ans) === userAnswer);
+      isCorrect = answerMatches(input.value, gameState.current.validAnswers.concat([gameState.current.answer]));
     } else {
-      isCorrect = userAnswer === correctAnswer;
+      isCorrect = answerMatches(input.value, [gameState.current.answer]);
     }
     // Some games grade by meaning (e.g. time-telling accepts every correct form)
     if (!isCorrect && typeof gameState.current.accept === 'function') {

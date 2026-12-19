@@ -147,6 +147,30 @@
       .replace(/\s+/g, ' ');
   }
 
+  // Multi-answer forgiveness. An answer like "alto / alta" or "he, she" is a SET:
+  // the student may type the parts in any order and with any separator
+  // (slash, comma, semicolon, "or"/"o", "and"/"y"). Used by every typed grader.
+  function splitAnswerParts(s) {
+    return String(s == null ? '' : s)
+      .split(/\s*[\/;,]\s*|\s+(?:or|o|and|y)\s+/i)
+      .map(normalize).filter(Boolean);
+  }
+  function sameAnswerSet(a, b) {
+    const pa = splitAnswerParts(a), pb = splitAnswerParts(b);
+    if (pa.length < 2 || pa.length !== pb.length) return false;
+    // Only short parts (words/phrases) \u2014 never re-order the clauses of a sentence
+    if (pa.concat(pb).some(p => p.split(' ').length > 3)) return false;
+    const sa = pa.slice().sort(), sb = pb.slice().sort();
+    return sa.every((x, i) => x === sb[i]);
+  }
+  // True if the typed text equals any accepted answer (forgiving normalize),
+  // or lists the same set of parts in a different order.
+  function answerMatches(userRaw, acceptedList) {
+    const user = normalize(userRaw);
+    if (!user) return false;
+    return (acceptedList || []).some(a => normalize(a) === user || sameAnswerSet(userRaw, a));
+  }
+
   // Hard mode grader: same forgiveness for caps/punctuation, but accents and ñ
   // must be typed. NFC so a composed "á" and "a"+combining accent compare equal.
   function normalizeStrict(s) {

@@ -814,7 +814,8 @@
     if (!raw) return;
     const d = ds.items[ds.round];
     const guess = dialogoNormalize(raw);
-    const ok = d.accept.some(a => dialogoNormalize(a) === guess) || dialogoNormalize(d.answer) === guess;
+    const ok = d.accept.some(a => dialogoNormalize(a) === guess) || dialogoNormalize(d.answer) === guess
+      || (typeof answerMatches === 'function' && answerMatches(raw, d.accept.concat([d.answer])));
     input.disabled = true;
     finishDialogoRound(ok, raw);
   }
